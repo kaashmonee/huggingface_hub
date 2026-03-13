@@ -281,3 +281,9 @@ HUGGINGFACE_HEADER_LINK_XET_AUTH_KEY = "xet-auth"
 default_xet_cache_path = os.path.join(HF_HOME, "xet")
 HF_XET_CACHE = os.getenv("HF_XET_CACHE", default_xet_cache_path)
 HF_HUB_DISABLE_XET: bool = _is_true(os.environ.get("HF_HUB_DISABLE_XET"))
+
+# S3 parallel chunked download constants
+S3_DOWNLOAD_CHUNK_SIZE = int(os.environ.get("HF_S3_CHUNK_SIZE", str(64 * 1024 * 1024)))  # 64 MB default
+S3_DOWNLOAD_MAX_WORKERS = int(os.environ.get("HF_S3_MAX_WORKERS", "8"))
+S3_CHUNKED_DOWNLOAD_THRESHOLD = int(os.environ.get("HF_S3_CHUNKED_THRESHOLD", str(25 * 1024 * 1024)))  # 25 MB
+HF_HUB_DISABLE_S3_CHUNKED: bool = _is_true(os.environ.get("HF_HUB_DISABLE_S3_CHUNKED"))

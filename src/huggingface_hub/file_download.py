@@ -47,6 +47,7 @@ from .utils._http import (
     http_stream_backoff,
 )
 from .utils._runtime import is_xet_available
+from .utils._s3 import is_s3_url, s3_get
 from .utils.sha import sha_fileobj
 from .utils.tqdm import _get_progress_bar_context
 
@@ -1808,6 +1809,9 @@ def _download_to_tmp_and_move(
         # not resume the download => delete the incomplete file.
         logger.debug(f"Removing incomplete file '{incomplete_path}' (force_download=True)")
         incomplete_path.unlink(missing_ok=True)
+        # Clean up any leftover S3 chunk files from a prior interrupted download
+        for chunk_file in incomplete_path.parent.glob(f"{incomplete_path.name}.chunk_*"):
+            chunk_file.unlink(missing_ok=True)
 
     with incomplete_path.open("ab") as f:
         resume_size = f.tell()
@@ -1827,6 +1831,20 @@ def _download_to_tmp_and_move(
                 incomplete_path=incomplete_path,
                 xet_file_data=xet_file_data,
                 headers=headers,
+                expected_size=expected_size,
+                displayed_filename=filename,
+                tqdm_class=tqdm_class,
+            )
+        elif (
+            not constants.HF_HUB_DISABLE_S3_CHUNKED
+            and is_s3_url(url_to_download)
+            and expected_size is not None
+            and expected_size >= constants.S3_CHUNKED_DOWNLOAD_THRESHOLD
+        ):
+            logger.debug("S3 URL detected with large file. Using parallel chunked download.")
+            s3_get(
+                url=url_to_download,
+                incomplete_path=incomplete_path,
                 expected_size=expected_size,
                 displayed_filename=filename,
                 tqdm_class=tqdm_class,

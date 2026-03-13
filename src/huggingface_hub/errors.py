@@ -463,6 +463,13 @@ class XetDownloadError(Exception):
     """Exception thrown when the download from Xet Storage fails."""
 
 
+# S3 ERRORS
+
+
+class S3DownloadError(Exception):
+    """Exception thrown when the parallel chunked download from S3 fails."""
+
+
 # CLI ERRORS
 
 
